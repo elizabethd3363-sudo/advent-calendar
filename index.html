@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Адвент-календар: Зимове дозвілля (3 клас)</title>
+  <style>
+    :root {
+      --bg-top: #0f2744;
+      --bg-bottom: #1e4b7a;
+      --card-color: linear-gradient(135deg, #2b6cb0 0%, #1e4e8c 100%);
+      --card-hover: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+      --gold: #ffd166;
+      --text-light: #f8fafc;
+      --text-dark: #1e293b;
+      --white: #ffffff;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      padding: 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Сніжинки на фоні */
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, 0.45);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: clamp(1.4rem, 4vw, 2.1rem);
+      margin-bottom: 6px;
+      color: var(--gold);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    header p {
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      opacity: 0.92;
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .star-counter {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 209, 102, 0.4);
+    }
+
+    .star-counter span.star-icon {
+      font-size: 1.3rem;
+      filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.7));
+    }
+
+    .btn-teacher {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--white);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-teacher:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-teacher.active {
+      background: var(--gold);
+      color: var(--text-dark);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.6);
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 8px 12px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    /* Сітка календаря — усі комірки одного кольору */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+    }
+
+    .door {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.25s ease;
+      box-shadow: var(--shadow);
+      user-select: none;
+      background: var(--card-color);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .door:hover {
+      background: var(--card-hover);
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .door-number {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .door-month {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .door-status {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 1.1rem;
+    }
+
+    .door-type-icon {
+      margin-top: 6px;
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    /* Спливаюче повідомлення */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: var(--white);
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Модальне вікно */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 40, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      color: var(--text-dark);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.85);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+    }
+
+    /* Екран подарунка перед завданням */
+    .gift-stage {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .gift-box {
+      font-size: 5rem;
+      display: inline-block;
+      cursor: pointer;
+      animation: bounceGift 1.2s infinite ease-in-out;
+      user-select: none;
+      transition: transform 0.2s;
+    }
+
+    .gift-box:hover {
+      transform: scale(1.1);
+    }
+
+    @keyframes bounceGift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-10px) rotate(-5deg); }
+      50% { transform: translateY(0) rotate(5deg); }
+      75% { transform: translateY(-6px) rotate(-3deg); }
+    }
+
+    .gift-hint {
+      margin-top: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Екран завдання */
+    .task-stage {
+      display: none;
+    }
+
+    .task-stage.active {
+      display: block;
+    }
+
+    .task-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 50px;
+      margin-bottom: 10px;
+    }
+
+    .task-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .task-text {
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: #1e293b;
+      margin-bottom: 18px;
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 14px;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .riddle-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .riddle-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .riddle-input:focus {
+      border-color: #0284c7;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: var(--white);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-complete {
+      width: 100%;
+      background: linear-gradient(135deg, #2a9d8f 0%, #21867a 100%);
+      color: var(--white);
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 6px 16px rgba(42, 157, 143, 0.3);
+    }
+
+    .btn-complete:hover {
+      filter: brightness(1.05);
+    }
+
+    .feedback-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fef9c3;
+      border: 2px solid #facc15;
+      color: #713f12;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Блок відправлення результату вчителю через Google Форму */
+    .submit-teacher-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      color: #1e3a8a;
+    }
+
+    .submit-teacher-box.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .submit-teacher-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .student-name-input {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 10px;
+      background: var(--white);
+      color: var(--text-dark);
+    }
+
+    .student-name-input:focus {
+      border-color: #2563eb;
+    }
+
+    .btn-send-teacher {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: var(--white);
+      padding: 13px 18px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-send-teacher:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Полотно для конфеті */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+  <div class="snowflakes" id="snowflakes"></div>
+
+  <div class="container">
+    <header>
+      <h1>❄️ Адвент-календар: Зимове дозвілля ❄️</h1>
+      <p>Відкривай віконця з 1 по 24 грудня, виконуй завдання та збирай зірочки!</p>
+      <div class="top-bar">
+        <div class="star-counter">
+          <span class="star-icon">⭐</span>
+          <span>Зірочки: <strong id="stars-count">0</strong> / 24</span>
+        </div>
+        <button id="teacher-btn" class="btn-teacher" type="button">👩‍🏫 Режим учителя: ВИМК</button>
+        <button id="reset-btn" class="btn-reset" type="button" title="Очистити прогрес">Скинути прогрес</button>
+      </div>
+    </header>
+
+    <main class="grid" id="calendar-grid"></main>
+  </div>
+
+  <!-- Модальне вікно -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" id="modal-close" aria-label="Закрити">✕</button>
+
+      <!-- Етап 1: Подарунок -->
+      <div class="gift-stage" id="gift-stage">
+        <div class="gift-box" id="gift-box" role="button" tabindex="0">🎁</div>
+        <div class="gift-hint" id="gift-hint">Натисни на подарунок, щоб відкрити завдання дня!</div>
+      </div>
+
+      <!-- Етап 2: Завдання -->
+      <div class="task-stage" id="task-stage">
+        <div class="task-badge" id="task-type-badge">Тип завдання</div>
+        <h2 class="task-title" id="task-day-title">День 1</h2>
+        <div class="task-text" id="task-question">Текст завдання</div>
+        <div id="task-interaction"></div>
+
+        <div class="feedback-box" id="feedback-box">
+          <div class="feedback-title" id="feedback-title">⭐ Чудово!</div>
+          <div id="feedback-explanation">Пояснення</div>
+        </div>
+
+        <!-- Збір результатів через Google Форму -->
+        <div class="submit-teacher-box" id="submit-teacher-box">
+          <label class="submit-teacher-label" for="student-name-input">Твоє ім'я:</label>
+          <input
+            type="text"
+            id="student-name-input"
+            class="student-name-input"
+            placeholder="Впиши своє ім'я та прізвище..."
+          />
+          <a
+            id="send-teacher-link"
+            class="btn-send-teacher"
+            href="https://forms.gle/fFLcJXnaNmrbhNy7A"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Надіслати вчителю</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ШАБЛОН ПОСИЛАННЯ НА GOOGLE ФОРМУ
+    // При формуванні посилання слова NAME, DAY, RESULT замінюються
+    // на закодовані через encodeURIComponent значення.
+    // =========================================================================
+    const GOOGLE_FORM_TEMPLATE = "https://forms.gle/fFLcJXnaNmrbhNy7A";
+
+    // =========================================================================
+    // СПИСОК УСІХ 24 ЗАВДАНЬ (Зручно редагувати тут)
+    // =========================================================================
+    const ADVENT_TASKS = [
+      {
+        day: 1,
+        type: 'quiz',
+        typeName: 'Вікторина',
+        icon: '❓',
+        question: 'Яке зимове спорядження кріпиться до черевиків і має гострі металеві леза?',
+        options: ['Лижі', 'Ковзани', 'Санчата'],
+        correctIndex: 1,
+        explanation: 'Леза ковзанів легко ковзають по гладенькому льоду ковзанки.'
+      },
+      {
+        day: 2,
+        type: 'riddle',
+        typeName: 'Загадка',
+        icon: '🧩',
+        question: 'Вона росте, коли мете хурделиця, на ній весело з’їжджати взимку, а навесні вона тихо розтане без сліду. Що це?',
+        acceptedAnswers: ['снігова гірка', 'гірка', 'замет', 'кучугура', 'сніговий замет'],
+        displayAnswer: 'Снігова гірка (замет)',
+        explanation: 'У морозні дні сніг збирається у високі кучугури та гірки, які тануть лише з приходом тепла.'
+      },
+      {
+        day: 3,
+        type: 'truefalse',
+        typeName: 'Правда чи вигадка',
+        icon: '⚖️',
+        question: 'Чи правда, що в природі не існує двох абсолютно однакових сніжинок?',
+        isTrue: true,
+        explanation: 'Кожна сніжинка падає своїм шляхом, тому її візерунок завжди унікальний.'
+      },
+      {
+        day: 4,
+        type: 'creative',
+        typeName: 'Творче завдання',
+        icon: '🎨',
+        question: 'Намалюй на аркуші чарівну сніжинку або виріж її з білого паперу. Прикрась нею своє вікно чи робочий стіл.',
+        explanation: 'Твоя сніжинка створить справжній зимовий настрій у кімнаті!'
+      },
+      {
+        day: 5,
+        type: 'sport',
+        typeName: 'Руханка',
+        icon: '🏃',
+        question: 'Уяви, що ти швидко спускаєшся на лижах зі звивистої гірки! Стрибни 6 разів праворуч і ліворуч, допомагаючи собі руками, ніби тримаєш лижні палиці.',
+        explanation: 'Класний спуск! Такі стрибки тренують спритність, швидкість і координацію рухів.'
+      },
+      {
+        day: 6,
+        type: 'kindness',
+        typeName: 'Добра справа',
+        icon: '💛',
+        question: 'Поділися улюбленою настільною грою чи книжкою з другом або рідними. Зіграйте разом одну партію ввечері.',
+        explanation: 'Спільні ігри роблять зимові вечори теплими та веселими.'
+      },
+      {
+        day: 7,
+        type: 'quiz',
+        typeName: 'Вікторина',
+        icon: '❓',
+        question: 'У якій командній зимовій грі гравці ганяють шайбу ключками по льоду?',
+        options: ['Керлінг', 'Хокей', 'Біатлон'],
+        correctIndex: 1,
+        explanation: 'Хокей — одна з найшвидших зимових ігор на льоду.'
+      },
+      {
+        day: 8,
+        type: 'riddle',
+        typeName: 'Загадка',
+        icon: '🧩',
+        question: 'Два дерев’яних бруски на ногах, дві палиці в руках. З гірки швидко я лечу, вітер обганяю! Що це?',
+        acceptedAnswers: ['лижі', 'лижи'],
+        displayAnswer: 'Лижі',
+        explanation: 'Лижі допомагають не провалюватися в глибокий сніг і швидко спускатися з гір.'
+      },
+      {
+        day: 9,
+        type: 'truefalse',
+        typeName: 'Правда чи вигадка',
+        icon: '⚖️',
+        question: 'Чи правда, що білі ведмеді взимку катаються на крижинах, щоб розважитися?',
+        isTrue: true,
+        explanation: 'Вчені помічали, як білі ведмеді з’їжджають зі снігових гірок на животі заради гри.'
+      },
+      {
+        day: 10,
+        type: 'creative',
+        typeName: 'Творче завдання',
+        icon: '🎨',
+        question: 'Придумай і запиши 3 правила безпечного катання на санчатах з гірки. Поділися ними з однокласниками.',
+        explanation: 'Знання правил безпеки береже від травм під час веселих прогулянок.'
+      },
+      {
+        day: 11,
+        type: 'sport',
+        typeName: 'Руханка',
+        icon: '🏃',
+        question: 'Уяви, що йдеш по глибоких заметах! Покрокуй на місці, високо піднімаючи коліна, 15 секунд.',
+        explanation: 'Чудова розминка! Тепер ніякі кучугури тобі не страшні.'
+      },
+      {
+        day: 12,
+        type: 'kindness',
+        typeName: 'Добра справа',
+        icon: '💛',
+        question: 'Зроби разом із дорослими годівничку з пакета чи пляшки та насип туди зерна або несолоного насіння.',
+        explanation: 'Взимку пташкам важко знайти їжу під снігом, і твоя допомога рятує їх.'
+      },
+      {
+        day: 13,
+        type: 'quiz',
+        typeName: 'Вікторина',
+        icon: '❓',
+        question: 'Що зазвичай використовують замість носа для традиційного сніговика?',
+        options: ['Шишку', 'Морквину', 'Жолудь'],
+        correctIndex: 1,
+        explanation: 'Яскрава морквина робить сніговика веселим і помітним здалеку.'
+      },
+      {
+        day: 14,
+        type: 'riddle',
+        typeName: 'Загадка',
+        icon: '🧩',
+        question: 'Без рук, без олівця, а малює на вікнах дивовижні квіти та візерунки. Хто це?',
+        acceptedAnswers: ['мороз', 'морозець'],
+        displayAnswer: 'Мороз',
+        explanation: 'Мороз заморожує вологу на склі, створюючи крижані картини.'
+      },
+      {
+        day: 15,
+        type: 'truefalse',
+        typeName: 'Правда чи вигадка',
+        icon: '⚖️',
+        question: 'Чи правда, що гра в сніжки була офіційним олімпійським видом спорту?',
+        isTrue: false,
+        explanation: 'Сніжки — чудова зимова розвага, але до Олімпійських ігор вона не входить.'
+      },
+      {
+        day: 16,
+        type: 'creative',
+        typeName: 'Творче завдання',
+        icon: '🎨',
+        question: 'Склади коротку зимову казку з 4–5 речень про пригоди рукавички, яка загубилася в парку.',
+        explanation: 'Фантазія перетворює звичайні зимові речі на справжніх казкових героїв.'
+      },
+      {
+        day: 17,
+        type: 'sport',
+        typeName: 'Руханка',
+        icon: '🏃',
+        question: 'Пограємо в сніжки! Зроби 6 швидких кидків уявними сніжками правою рукою, а потім 6 — лівою.',
+        explanation: 'Влучні кидки! Ти чудово розім’яв руки та плечі.'
+      },
+      {
+        day: 18,
+        type: 'kindness',
+        typeName: 'Добра справа',
+        icon: '💛',
+        question: 'Допоможи батькам розчистити сніг біля під’їзду чи у дворі або акуратно склади зимове взуття в коридорі.',
+        explanation: 'Навіть маленька допомога вдома робить велику справу.'
+      },
+      {
+        day: 19,
+        type: 'riddle',
+        typeName: 'Загадка',
+        icon: '🧩',
+        question: 'Перша частина моєї англійської назви означає «сніг», а друга — «м’яч». Мене ліплять із снігу руками й кидають під час веселої зимової гри. Що я?',
+        acceptedAnswers: ['сніжка', 'snowball', 'сніжки', 'снігова куля'],
+        displayAnswer: 'Сніжка (Snowball)',
+        explanation: 'Англійське слово snowball складається з двох слів: snow (сніг) + ball (м’яч).'
+      },
+      {
+        day: 20,
+        type: 'riddle',
+        typeName: 'Загадка',
+        icon: '🧩',
+        question: 'Влітку відпочивають, взимку дітей катають. З гірки вниз летять стрілою, а на гору — за мотузкою. Що це?',
+        acceptedAnswers: ['санчата', 'санки', 'сани'],
+        displayAnswer: 'Санчата',
+        explanation: 'Санчата — одна з найдавніших зимових розваг для дітей і дорослих.'
+      },
+      {
+        day: 21,
+        type: 'truefalse',
+        typeName: 'Правда чи вигадка',
+        icon: '⚖️',
+        question: 'Чи правда, що сніг завжди білого кольору, бо він відбиває сонячне світло?',
+        isTrue: true,
+        explanation: 'Окремі крижинки прозорі, але разом вони відбивають світло і здаються білими.'
+      },
+      {
+        day: 22,
+        type: 'creative',
+        typeName: 'Творче завдання',
+        icon: '🎨',
+        question: 'Створи зимову листівку для рідних або друга. Намалюй на ній ялинку, сніговика або засніжений будиночок.',
+        explanation: 'Листівка, зроблена власноруч, завжди дарує особливу радість.'
+      },
+      {
+        day: 23,
+        type: 'sport',
+        typeName: 'Руханка',
+        icon: '🏃',
+        question: 'Уяви, що ти фігурист на льоду! Покружляй обережно на місці та зроби «ластівку», утримуючи рівновагу 5 секунд.',
+        explanation: 'Браво! Фігурне катання чудово тренує рівновагу та грацію.'
+      },
+      {
+        day: 24,
+        type: 'kindness',
+        typeName: 'Добра справа',
+        icon: '💛',
+        question: 'Скажи щирі слова подяки вчителю, батькам та однокласникам за цікаві зимові дні й підготовку до свят.',
+        explanation: 'Добрі слова зігрівають серця краще за будь-який теплий шарф!'
+      }
+    ];
+
+    // =========================================================================
+    // ЛОГІКА КАЛЕНДАРЯ
+    // =========================================================================
+    const STORAGE_KEY = 'advent_3grade_winter_completed_v1';
+    const RESULTS_STORAGE_KEY = 'advent_3grade_winter_results_v1';
+    const STUDENT_NAME_KEY = 'advent_3grade_winter_student_name_v1';
+
+    let completedDays = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let savedResults = JSON.parse(localStorage.getItem(RESULTS_STORAGE_KEY) || '{}');
+    let savedStudentName = localStorage.getItem(STUDENT_NAME_KEY) || '';
+    let teacherMode = false;
+    let currentTask = null;
+
+    const gridEl = document.getElementById('calendar-grid');
+    const starsCountEl = document.getElementById('stars-count');
+    const teacherBtn = document.getElementById('teacher-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const toastEl = document.getElementById('toast');
+
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalClose = document.getElementById('modal-close');
+    const giftStage = document.getElementById('gift-stage');
+    const giftBox = document.getElementById('gift-box');
+    const giftHint = document.getElementById('gift-hint');
+    const taskStage = document.getElementById('task-stage');
+    const taskTypeBadge = document.getElementById('task-type-badge');
+    const taskDayTitle = document.getElementById('task-day-title');
+    const taskQuestion = document.getElementById('task-question');
+    const taskInteraction = document.getElementById('task-interaction');
+    const feedbackBox = document.getElementById('feedback-box');
+    const feedbackTitle = document.getElementById('feedback-title');
+    const feedbackExplanation = document.getElementById('feedback-explanation');
+
+    const submitTeacherBox = document.getElementById('submit-teacher-box');
+    const studentNameInput = document.getElementById('student-name-input');
+    const sendTeacherLink = document.getElementById('send-teacher-link');
+
+    // Усі віконця доступні незалежно від дати
+    function isDayOpenable(dayNumber) {
+      return true;
+    }
+
+    // Відображення підказки (Toast)
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2800);
+    }
+
+    // Збереження прогресу
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completedDays));
+      localStorage.setItem(RESULTS_STORAGE_KEY, JSON.stringify(savedResults));
+      updateStarsCounter();
+    }
+
+    function updateStarsCounter() {
+      starsCountEl.textContent = completedDays.length;
+    }
+
+    // Формування посилання для Google Форми (заміна NAME, DAY, RESULT через encodeURIComponent)
+    function updateTeacherFormLink() {
+      if (!currentTask) return;
+
+      const nameVal = studentNameInput.value.trim() || 'Учень';
+      const dayVal = `${currentTask.day} грудня (${currentTask.typeName})`;
+      const resultVal = savedResults[currentTask.day] || 'Виконано (⭐)';
+
+      const url = GOOGLE_FORM_TEMPLATE
+        .replace(/NAME/g, encodeURIComponent(nameVal))
+        .replace(/DAY/g, encodeURIComponent(dayVal))
+        .replace(/RESULT/g, encodeURIComponent(resultVal));
+
+      sendTeacherLink.href = url;
+    }
+
+    // Збереження імені учня при введенні
+    studentNameInput.value = savedStudentName;
+    studentNameInput.addEventListener('input', () => {
+      savedStudentName = studentNameInput.value;
+      localStorage.setItem(STUDENT_NAME_KEY, savedStudentName);
+      updateTeacherFormLink();
+    });
+
+    // Перевірка імені перед переходом за посиланням
+    sendTeacherLink.addEventListener('click', (e) => {
+      if (!studentNameInput.value.trim()) {
+        e.preventDefault();
+        studentNameInput.focus();
+        showToast("Спочатку впиши своє ім'я!");
+        return;
+      }
+      updateTeacherFormLink();
+    });
+
+    // Побудова сітки 24 віконець
+    function renderCalendar() {
+      gridEl.innerHTML = '';
+      updateStarsCounter();
+
+      ADVENT_TASKS.forEach((task) => {
+        const isDone = completedDays.includes(task.day);
+        const door = document.createElement('div');
+        door.className = 'door';
+
+        const statusIcon = isDone ? '⭐' : '🎁';
+
+        door.innerHTML = `
+          <span class="door-status">${statusIcon}</span>
+          <div class="door-number">${task.day}</div>
+          <div class="door-month">грудня</div>
+          <div class="door-type-icon">${task.icon}</div>
+        `;
+
+        door.addEventListener('click', () => {
+          openModal(task);
+        });
+
+        gridEl.appendChild(door);
+      });
+    }
+
+    // Відкриття модального вікна
+    function openModal(task) {
+      currentTask = task;
+      const alreadyDone = completedDays.includes(task.day);
+
+      feedbackBox.classList.remove('show');
+      submitTeacherBox.classList.remove('show');
+      taskInteraction.innerHTML = '';
+
+      if (alreadyDone) {
+        giftStage.style.display = 'none';
+        taskStage.classList.add('active');
+        populateTaskContent(task, true);
+      } else {
+        giftStage.style.display = 'block';
+        taskStage.classList.remove('active');
+        giftHint.textContent = `День ${task.day} грудня! Натисни на подарунок, щоб розпакувати завдання!`;
+      }
+
+      modalOverlay.classList.add('open');
+    }
+
+    // Розпакування подарунка
+    function unwrapGift() {
+      launchConfetti(45);
+      giftStage.style.display = 'none';
+      taskStage.classList.add('active');
+      populateTaskContent(currentTask, false);
+    }
+
+    giftBox.addEventListener('click', unwrapGift);
+    giftBox.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        unwrapGift();
+      }
+    });
+
+    // Наповнення картки завдання
+    function populateTaskContent(task, isAlreadyDone) {
+      taskTypeBadge.textContent = `${task.icon} ${task.typeName}`;
+      taskDayTitle.textContent = `${task.day} грудня`;
+      taskQuestion.textContent = task.question;
+      taskInteraction.innerHTML = '';
+
+      if (task.type === 'quiz') {
+        const list = document.createElement('div');
+        list.className = 'options-list';
+
+        task.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = optText;
+
+          if (isAlreadyDone) {
+            btn.disabled = true;
+            if (idx === task.correctIndex) btn.classList.add('correct');
+          } else {
+            btn.addEventListener('click', () => {
+              const allBtns = list.querySelectorAll('.option-btn');
+              if (idx === task.correctIndex) {
+                btn.classList.add('correct');
+                allBtns.forEach((b) => (b.disabled = true));
+                completeTask(
+                  task,
+                  '⭐ Правильно! Ти отримуєш зірочку!',
+                  `Відповідь: ${optText}`
+                );
+              } else {
+                btn.classList.add('wrong');
+                btn.disabled = true;
+                showToast('Спробуй ще раз!');
+              }
+            });
+          }
+
+          list.appendChild(btn);
+        });
+
+        taskInteraction.appendChild(list);
+      } else if (task.type === 'truefalse') {
+        const list = document.createElement('div');
+        list.className = 'options-list';
+
+        const choices = [
+          { label: '✅ Правда', short: 'Правда', val: true },
+          { label: '❌ Вигадка', short: 'Вигадка', val: false }
+        ];
+
+        choices.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = choice.label;
+
+          if (isAlreadyDone) {
+            btn.disabled = true;
+            if (choice.val === task.isTrue) btn.classList.add('correct');
+          } else {
+            btn.addEventListener('click', () => {
+              const allBtns = list.querySelectorAll('.option-btn');
+              if (choice.val === task.isTrue) {
+                btn.classList.add('correct');
+                allBtns.forEach((b) => (b.disabled = true));
+                completeTask(
+                  task,
+                  '⭐ Точно в ціль! Ти отримуєш зірочку!',
+                  `Відповідь: ${choice.short}`
+                );
+              } else {
+                btn.classList.add('wrong');
+                btn.disabled = true;
+                showToast('Не зовсім так! Спробуй інший варіант.');
+              }
+            });
+          }
+
+          list.appendChild(btn);
+        });
+
+        taskInteraction.appendChild(list);
+      } else if (task.type === 'riddle') {
+        if (isAlreadyDone) {
+          const ansNote = document.createElement('div');
+          ansNote.style.fontWeight = '700';
+          ansNote.style.color = '#15803d';
+          ansNote.style.marginBottom = '10px';
+          ansNote.textContent = `Відгадка: ${task.displayAnswer}`;
+          taskInteraction.appendChild(ansNote);
+        } else {
+          const group = document.createElement('div');
+          group.className = 'riddle-input-group';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'riddle-input';
+          input.placeholder = 'Напиши відгадку...';
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'btn-primary';
+          checkBtn.textContent = 'Перевірити';
+
+          const checkRiddle = () => {
+            const userVal = input.value.trim().toLowerCase().replace(/['’`]/g, '');
+            if (!userVal) {
+              showToast('Впиши свою відповідь у поле!');
+              return;
+            }
+            const isMatch = task.acceptedAnswers.some((ans) => {
+              const cleanAns = ans.toLowerCase().replace(/['’`]/g, '');
+              return userVal === cleanAns || userVal.includes(cleanAns);
+            });
+
+            if (isMatch) {
+              input.disabled = true;
+              checkBtn.disabled = true;
+              completeTask(
+                task,
+                `⭐ Відгадано! Відповідь: ${task.displayAnswer}`,
+                `Відгадка: ${task.displayAnswer}`
+              );
+            } else {
+              showToast('Подумай ще трохи або перевір написання слова!');
+            }
+          };
+
+          checkBtn.addEventListener('click', checkRiddle);
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkRiddle();
+          });
+
+          group.appendChild(input);
+          group.appendChild(checkBtn);
+          taskInteraction.appendChild(group);
+
+          const revealBtn = document.createElement('button');
+          revealBtn.type = 'button';
+          revealBtn.style.background = 'none';
+          revealBtn.style.border = 'none';
+          revealBtn.style.color = '#64748b';
+          revealBtn.style.textDecoration = 'underline';
+          revealBtn.style.cursor = 'pointer';
+          revealBtn.style.fontSize = '0.9rem';
+          revealBtn.textContent = 'Показати відгадку';
+          revealBtn.addEventListener('click', () => {
+            input.value = task.displayAnswer;
+            input.disabled = true;
+            checkBtn.disabled = true;
+            revealBtn.remove();
+            completeTask(
+              task,
+              `⭐ Відгадка: ${task.displayAnswer}`,
+              `Відгадка (з підказкою): ${task.displayAnswer}`
+            );
+          });
+          taskInteraction.appendChild(revealBtn);
+        }
+      } else {
+        if (!isAlreadyDone) {
+          const doneBtn = document.createElement('button');
+          doneBtn.type = 'button';
+          doneBtn.className = 'btn-complete';
+          doneBtn.textContent = '✅ Виконано! Отримати зірочку ⭐';
+          doneBtn.addEventListener('click', () => {
+            doneBtn.style.display = 'none';
+            completeTask(
+              task,
+              '⭐ Молодець! Завдання виконано!',
+              'Виконано (⭐)'
+            );
+          });
+          taskInteraction.appendChild(doneBtn);
+        }
+      }
+
+      if (isAlreadyDone) {
+        feedbackTitle.textContent = '⭐ Завдання вже виконано!';
+        feedbackExplanation.textContent = task.explanation;
+        feedbackBox.classList.add('show');
+        showTeacherSubmissionBox();
+      }
+    }
+
+    // Показати блок з іменем і кнопкою відправки вчителю
+    function showTeacherSubmissionBox() {
+      studentNameInput.value = savedStudentName;
+      updateTeacherFormLink();
+      submitTeacherBox.classList.add('show');
+    }
+
+    // Завершення завдання та нарахування зірочки
+    function completeTask(task, titleText, resultSummary) {
+      savedResults[task.day] = resultSummary || 'Виконано (⭐)';
+      if (!completedDays.includes(task.day)) {
+        completedDays.push(task.day);
+      }
+      saveProgress();
+      renderCalendar();
+
+      feedbackTitle.textContent = titleText;
+      feedbackExplanation.textContent = task.explanation;
+      feedbackBox.classList.add('show');
+      showTeacherSubmissionBox();
+      launchConfetti(90);
+    }
+
+    // Закриття модального вікна
+    function closeModal() {
+      modalOverlay.classList.remove('open');
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOverlay.classList.contains('open')) {
+        closeModal();
+      }
+    });
+
+    // Режим учителя
+    teacherBtn.addEventListener('click', () => {
+      teacherMode = !teacherMode;
+      teacherBtn.classList.toggle('active', teacherMode);
+      teacherBtn.textContent = teacherMode
+        ? '👩‍🏫 Режим учителя: УВІМК'
+        : '👩‍🏫 Режим учителя: ВИМК';
+      showToast(
+        teacherMode
+          ? 'Режим учителя увімкнено!'
+          : 'Режим учителя вимкнено (усі віконця залишаються відкритими).'
+      );
+      renderCalendar();
+    });
+
+    // Скидання прогресу
+    resetBtn.addEventListener('click', () => {
+      if (confirm('Скинути всі зірочки та почати календар спочатку?')) {
+        completedDays = [];
+        savedResults = {};
+        saveProgress();
+        renderCalendar();
+        showToast('Прогрес скинуто.');
+      }
+    });
+
+    // =========================================================================
+    // АНІМАЦІЯ КОНФЕТІ
+    // =========================================================================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimating = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 80) {
+      const colors = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#ffffff', '#ff9f1c'];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 160,
+          y: window.innerHeight / 2 - 40,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1) * 14 - 3,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.vx *= 0.99;
+        p.rotation += p.vRot;
+        p.alpha -= 0.012;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      confettiPieces = confettiPieces.filter((p) => p.alpha > 0 && p.y < canvas.height + 30);
+
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    // =========================================================================
+    // ФОНОВИЙ СНІГОПАД
+    // =========================================================================
+    function createSnowflakes() {
+      const container = document.getElementById('snowflakes');
+      const symbols = ['❄', '❅', '❆'];
+      for (let i = 0; i < 25; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = symbols[i % symbols.length];
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = Math.random() * 14 + 10 + 'px';
+        flake.style.animationDuration = Math.random() * 8 + 7 + 's';
+        flake.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(flake);
+      }
+    }
+
+    // Старт
+    createSnowflakes();
+    renderCalendar();
+  </script>
+</body>
+</html>
